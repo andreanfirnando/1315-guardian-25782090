@@ -1,0 +1,72 @@
+- name: Enforce Golden State on Routers
+  hosts: routers
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+
+  tasks:
+    - name: GS-01 Enforce Router Hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}-{{ npm_xyz }}"
+      notify: Save Running Config
+
+    - name: GS-02 Enforce Router Syslog
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: Save Running Config
+
+    - name: GS-03 Enforce Critical Loopback Config
+      cisco.ios.ios_config:
+        parents: "interface {{ router_policy.loopback.name }}"
+        lines:
+          - "description {{ router_policy.loopback.description }}"
+          - "ip address {{ router_policy.loopback.ip }} {{ router_policy.loopback.mask }}"
+      notify: Save Running Config
+
+    - name: GS-03 Ensure Loopback Interface is Up
+      cisco.ios.ios_interfaces:
+        config:
+          - name: "{{ router_policy.loopback.name }}"
+            enabled: true
+        state: merged
+      notify: Save Running Config
+
+  handlers:
+    - name: Save Running Config
+      cisco.ios.ios_config:
+        save_when: always
+
+- name: Enforce Golden State on Switches
+  hosts: switches
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+
+  tasks:
+    - name: GS-01 Enforce Switch Hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}-{{ npm_xyz }}"
+      notify: Save Running Config
+
+    - name: GS-02 Enforce Switch Syslog
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: Save Running Config
+
+    - name: GS-04 Enforce Critical VLAN
+      cisco.ios.ios_vlans:
+        config:
+          - vlan_id: "{{ switch_policy.critical_vlan.id }}"
+            name: "{{ switch_policy.critical_vlan.name }}"
+            state: active
+        state: merged
+      notify: Save Running Config
+
+  handlers:
+    - name: Save Running Config
+      cisco.ios.ios_config:
+        save_when: always
