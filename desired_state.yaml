@@ -1,0 +1,18 @@
+npm_xyz: "090"
+syslog_server: 10.0.137.113
+
+guardian:
+  poll_interval: 15
+  max_heal_attempts: 3
+
+router_policy:
+  loopback:
+    name: Loopback90
+    ip: 10.90.90.1
+    mask: 255.255.255.255
+    description: PROTECTED_BY_GUARDIAN_090
+
+switch_policy:
+  critical_vlan:
+    id: 590
+    name: GUARDIAN_090
